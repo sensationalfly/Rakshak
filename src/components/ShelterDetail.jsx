@@ -1,32 +1,44 @@
 import { useParams, Link } from 'react-router-dom';
-import sheltersData from '../data/sheltersData';
-
-// sheltersData can be imported or defined in a shared file.
-// For this demo, keep it here for now:
+import { doc, getDoc } from "firebase/firestore";
+import db from '../firebase/firestore';
+import { useEffect, useState } from 'react';
 
 function ShelterDetail() {
   const { id } = useParams();
-  const shelterId = parseInt(id, 10);
+  const [shelter, setShelter] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  const shelter = sheltersData.find(s => s.id === shelterId);
+  useEffect(() => {
+    async function fetchShelter() {
+      const docRef = doc(db, "shelters", id);
+      const docSnap = await getDoc(docRef);
+      if (docSnap.exists()) {
+        setShelter({ id: docSnap.id, ...docSnap.data() });
+      }
+      setLoading(false);
+    }
+    fetchShelter();
+  }, [id]);
+
+  if (loading) return <div>Loading...</div>;
 
   if (!shelter) {
     return (
-      <div className="p-10">
-        <h2 className="text-2xl font-bold mb-4">Shelter not found</h2>
-        <Link to="/shelters" className="text-blue-600 hover:underline">Back to shelters</Link>
+      <div style={{padding: '2rem'}}>
+        <h2 style={{fontWeight: 'bold', fontSize: '2rem', marginBottom: '1rem'}}>Shelter not found</h2>
+        <Link to="/shelters" style={{ color: '#2563eb', textDecoration: 'underline' }}>Back to shelters</Link>
       </div>
     );
   }
 
   return (
-    <div className="p-10 max-w-md mx-auto bg-white rounded-xl shadow-lg">
-      <h2 className="text-3xl font-bold mb-4">{shelter.name}</h2>
-      <p className="mb-2"><strong>Status:</strong> {shelter.status}</p>
-      <p className="mb-2"><strong>Address:</strong> {shelter.address}</p>
-      <p className="mb-2"><strong>Capacity:</strong> {shelter.capacity}</p>
-      <p className="mb-4"><strong>Contact:</strong> {shelter.contact}</p>
-      <Link to="/shelters" className="text-blue-600 hover:underline">Back to shelters</Link>
+    <div style={{padding: '2rem'}}>
+      <h2 style={{fontWeight: 'bold', fontSize: '2rem', marginBottom: '1rem'}}>{shelter.name}</h2>
+      <p><strong>Status:</strong> {shelter.status}</p>
+      <p><strong>Address:</strong> {shelter.address}</p>
+      <p><strong>Capacity:</strong> {shelter.capacity}</p>
+      <p><strong>Contact:</strong> {shelter.contact}</p>
+      <Link to="/shelters" style={{ color: '#2563eb', textDecoration: 'underline', marginTop: '1rem', display: 'inline-block' }}>Back to shelters</Link>
     </div>
   );
 }

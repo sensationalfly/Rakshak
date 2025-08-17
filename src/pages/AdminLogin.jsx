@@ -1,20 +1,24 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { signInWithEmailAndPassword } from "firebase/auth";
+import { auth } from "../firebase/config";
+
+
 
 function AdminLogin({ onAdminLogin }) {
-  const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const navigate = useNavigate();
 
-  // Simple demo authentication: username 'admin', password 'admin123'
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (username === "admin" && password === "admin123") {
-      onAdminLogin(username);
+    try {
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      onAdminLogin(userCredential.user.email);
       navigate('/admin');
-    } else {
-      setError('Invalid admin credentials.');
+    } catch (err) {
+      setError('Invalid credentials or user does not exist.');
     }
   };
 
@@ -24,11 +28,11 @@ function AdminLogin({ onAdminLogin }) {
         <h2 className="text-2xl font-bold mb-6 text-blue-600">Admin Login</h2>
         {error && <div className="mb-4 text-red-600">{error}</div>}
         <input
-          type="text"
-          placeholder="Username"
+          type="email"
+          placeholder="Email"
           className="w-full mb-4 p-3 rounded border"
-          value={username}
-          onChange={e => setUsername(e.target.value)}
+          value={email}
+          onChange={e => setEmail(e.target.value)}
         />
         <input
           type="password"

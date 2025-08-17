@@ -1,28 +1,32 @@
-import ShelterCard from '../components/ShelterCard';
-import sheltersData from '../data/sheltersData';
-import { useState } from 'react';
+import { useState, useEffect } from "react";
+import { collection, getDocs } from "firebase/firestore";
+import db from "../firebase/firestore";
+import ShelterCard from "../components/ShelterCard";
 
 function Shelters() {
-  const [searchTerm, setSearchTerm] = useState('');
+  const [shelters, setShelters] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const filteredShelters = sheltersData.filter(
-    (shelter) =>
-      shelter.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      shelter.status.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  useEffect(() => {
+    async function fetchShelters() {
+      const querySnapshot = await getDocs(collection(db, "shelters"));
+      const sheltersList = querySnapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data(),
+      }));
+      setShelters(sheltersList);
+      setLoading(false);
+    }
+    fetchShelters();
+  }, []);
+
+  if (loading) return <div className="text-center mt-10">Loading shelters...</div>;
 
   return (
     <main className="flex flex-col items-center py-10 w-full max-w-md mx-auto">
       <h1 className="text-4xl font-bold text-blue-600 mb-6">Rakshak Shelters</h1>
-      <input
-        type="text"
-        placeholder="Search shelters..."
-        className="mb-6 p-3 w-full rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
-        value={searchTerm}
-        onChange={(e) => setSearchTerm(e.target.value)}
-      />
-      {filteredShelters.length > 0 ? (
-        filteredShelters.map((shelter) => (
+      {shelters.length > 0 ? (
+        shelters.map(shelter => (
           <ShelterCard
             key={shelter.id}
             id={shelter.id}
